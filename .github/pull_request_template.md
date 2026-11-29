@@ -26,7 +26,6 @@
 
 - [ ] No deployment impact
 - [ ] Requires release tag
-- [ ] Requires production self-hosted runner deployment
 - [ ] Requires rollback plan
 
 ## Notes for reviewers

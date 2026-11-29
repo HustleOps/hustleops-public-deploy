@@ -3,7 +3,7 @@
 This repository uses protected `main` plus protected `vMAJOR.MINOR.PATCH` release tags to keep unchecked code out of releases. The expected path is:
 
 ```text
-feature branch -> pull request -> CI/security checks -> merge to protected main -> create v* tag from main -> verify tag source -> build/release/publish
+feature branch -> pull request -> required CI checks -> merge to protected main -> create v* tag -> verify and publish the release
 ```
 
 ## Standard Release Flow
@@ -33,26 +33,22 @@ A local tag can be created from an unchecked feature branch. Without verificatio
 
 ## Release Verification
 
-`scripts/ci/verify-release-tag-from-main.sh` runs before build or publish jobs. It reads `RELEASE_TAG` first and then `GITHUB_REF_NAME`, rejects empty values, `main`, and non-semver release tags, fetches `origin/main`, fetches the exact release tag, resolves the tag to a commit, and runs an ancestry check:
+The `publish-release` job runs `scripts/ci/verify-release-tag-from-main.sh` from `origin/main`. The script validates the tag and checks whether its commit is reachable from `origin/main`.
 
 ```text
 tag commit reachable from origin/main -> release may continue
 tag commit not reachable from origin/main -> release fails immediately
 ```
 
-`build-release` depends on `verify-release-source`. `publish-release` depends on `build-release`, mints the release GitHub App installation token for publication, and runs automatically for verified `v*` tag pushes. Publishing cannot continue after a failed source verification or failed build.
+The job confirms that the verified tag points to the checked-out commit, validates the release metadata, and generates the notes. It then obtains a release GitHub App token to publish the release and its assets.
 
 ## Production Deployment
 
-This repository ships an operator-facing Docker Compose deployment bundle. Production deployment can run through the manual `Deploy App` workflow when a trusted self-hosted runner labeled `production` is installed on the target host or equivalent production environment. GitHub-hosted runners must not run production deploys because they do not have the target host's Docker context, persistent volumes, or `.env` file.
-
-The deployment workflow builds and validates the bundle, then runs on a trusted self-hosted runner labeled `production`:
+Run the deployment on the target host after pulling a published bundle. The command uses the host's existing `.env` file.
 
 ```bash
 ./scripts/deploy.sh update --env-file .env
 ```
-
-Operators can still run the same command directly on the target host when GitHub Actions deployment is not configured. Keep production secrets and the production env file on the target host or in repository/organization secret stores selected for the trusted runner model, not in pull request workflows.
 
 ## Rollback Considerations
 
@@ -64,8 +60,5 @@ Roll back by selecting a previously reviewed and protected release record, resto
 - manual release tag from unchecked branch
 - moving existing release tag
 - deleting release tag
-- deploying from pull request workflow
-- deploying from non-main commit
-- publishing before release tag verification or build validation succeeds
-- deploying from a runner that is not trusted for production
-- exposing production secrets to pull request workflows
+- deploying an unreviewed bundle
+- publishing before release tag and metadata validation succeed
