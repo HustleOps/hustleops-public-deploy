@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "release": {
+    "tag": "v0.5.1",
+    "version": "0.5.1",
+    "commitSha": "35dbc90ac8ff88e486f9427c788d219f0e1f5346",
+    "releasedAt": "2026-11-29T19:26:52Z",
+    "summary": "Release v0.5.1 public runtime images and migration contract.",
+    "url": "https://github.com/HustleOps/hustleops-app/releases/tag/v0.5.1",
+    "changelog": [
+      "Retry Custom connection probes for reasoning models",
+      "Show workflow names and gear icons",
+      "Show descriptions in the workflow picker",
+      "Support n8n 3.4.1",
+      "Merge pull request #946 from HustleOps/codex/ai-custom-connection-probe",
+      "Merge pull request #947 from HustleOps/codex/n8n-3-4-1-automation"
+    ]
+  },
+  "contract": {
+    "ref": "ghcr.io/hustleops/hustleops-release-contract@sha256:4e9e504c86c5ca09d01fdf24781a96c067205db91f44523ce13a3e361af67ab1",
+    "digest": "sha256:4e9e504c86c5ca09d01fdf24781a96c067205db91f44523ce13a3e361af67ab1",
+    "digestRef": "ghcr.io/hustleops/hustleops-release-contract@sha256:4e9e504c86c5ca09d01fdf24781a96c067205db91f44523ce13a3e361af67ab1",
+    "verifiedAt": "2026-11-29T19:31:22.620Z"
+  },
+  "images": {
+    "backend": {
+      "ref": "ghcr.io/hustleops/hustleops-public-backend",
+      "tag": "0.5.1",
+      "digest": "sha256:cc08e2fbfd320cf7b31b0ddaf022d478e037fd0559b773ea67a51758937c394c",
+      "platform": "linux/amd64",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend:0.5.1@sha256:cc08e2fbfd320cf7b31b0ddaf022d478e037fd0559b773ea67a51758937c394c"
+    },
+    "frontend": {
+      "ref": "ghcr.io/hustleops/hustleops-public-frontend",
+      "tag": "0.5.1",
+      "digest": "sha256:141290f11aa1ebfd95d87393da7ef4048b36533458aa2854fd24d35e656232d8",
+      "platform": "linux/amd64",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-frontend:0.5.1@sha256:141290f11aa1ebfd95d87393da7ef4048b36533458aa2854fd24d35e656232d8"
+    },
+    "migration": {
+      "ref": "ghcr.io/hustleops/hustleops-public-backend-migrate",
+      "tag": "0.5.1",
+      "digest": "sha256:82230017b8528e0d4d6da3e7101c8c0f8b17c035b014f81e44b8cae3ba57e543",
+      "platform": "linux/amd64",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.1@sha256:82230017b8528e0d4d6da3e7101c8c0f8b17c035b014f81e44b8cae3ba57e543"
+    }
+  },
+  "runtime": {
+    "platform": "linux/amd64",
+    "services": {
+      "backend": {
+        "containerPort": 3000,
+        "healthPath": "/health",
+        "requiredEnv": [
+          "DATABASE_URL",
+          "JWT_ACCESS_SECRET",
+          "JWT_REFRESH_SECRET",
+          "TWO_FACTOR_ENCRYPTION_KEY",
+          "CORS_ORIGIN"
+        ],
+        "requiredCapabilities": [
+          "postgres",
+          "redis",
+          "opensearch",
+          "writableUploads",
+          "writableTmp"
+        ]
+      },
+      "frontend": {
+        "containerPort": 8080,
+        "healthPath": "/",
+        "requiredCapabilities": [
+          "httpIngress"
+        ]
+      },
+      "migration": {
+        "requiredEnv": [
+          "DATABASE_URL"
+        ],
+        "requiredCapabilities": [
+          "postgres"
+        ]
+      }
+    }
+  },
+  "trust": {
+    "provider": "github-actions",
+    "cosignIssuer": "https://token.actions.githubusercontent.com",
+    "certificateIdentity": "https://github.com/HustleOps/hustleops-app/.github/workflows/release.yml@refs/heads/main",
+    "requiredArtifacts": [
+      "signature",
+      "provenance",
+      "sbom"
+    ],
+    "sbomFormat": "spdx-json",
+    "provenanceMode": "max"
+  },
+  "migration": {
+    "required": true,
+    "databaseUrlEnvVar": "DATABASE_URL",
+    "timeoutSeconds": 600,
+    "timeoutSemantics": "fail if the migration command exceeds timeoutSeconds or exits non-zero",
+    "successExitCode": 0,
+    "successOutputMarkers": [
+      "All migrations have been successfully applied.",
+      "No pending migrations to apply."
+    ],
+    "ownership": "single-runner",
+    "rerunPolicy": "idempotent",
+    "repeatReleaseBehavior": "safe-to-rerun-same-release"
+  },
+  "deployment": {
+    "trigger": "release-v0.5.1-35dbc90ac8ff"
+  }
+}

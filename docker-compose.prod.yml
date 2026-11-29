@@ -141,7 +141,7 @@ services:
 
   backend:
     <<: *node-runtime-hardening
-    image: ghcr.io/hustleops/hustleops-public-backend:0.5.0@sha256:4f52bd610ca5358d5f150d26e7ea8c097dd7f93113be38464a12b8f7633532ce
+    image: ghcr.io/hustleops/hustleops-public-backend:0.5.1@sha256:cc08e2fbfd320cf7b31b0ddaf022d478e037fd0559b773ea67a51758937c394c
     platform: linux/amd64
     restart: unless-stopped
     environment:
@@ -194,7 +194,7 @@ services:
 
   backend-migrate:
     <<: *node-runtime-hardening
-    image: ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.0@sha256:ca40125674b8afdf47cd3d13d776dfbab17e0390d95bd0a0d7a39fb01872bda3
+    image: ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.1@sha256:82230017b8528e0d4d6da3e7101c8c0f8b17c035b014f81e44b8cae3ba57e543
     platform: linux/amd64
     restart: "no"
     environment:
@@ -215,7 +215,7 @@ services:
 
   backend-bootstrap:
     <<: *node-runtime-hardening
-    image: ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.0@sha256:ca40125674b8afdf47cd3d13d776dfbab17e0390d95bd0a0d7a39fb01872bda3
+    image: ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.1@sha256:82230017b8528e0d4d6da3e7101c8c0f8b17c035b014f81e44b8cae3ba57e543
     platform: linux/amd64
     entrypoint: ["node"]
     command: ["dist/prisma/bootstrap.js"]
@@ -240,7 +240,7 @@ services:
 
   frontend:
     <<: *nginx-runtime-hardening
-    image: ghcr.io/hustleops/hustleops-public-frontend:0.5.0@sha256:dafab22152966a3482957e68e828d25ad2a34768a57ed06c91e038d480dc2858
+    image: ghcr.io/hustleops/hustleops-public-frontend:0.5.1@sha256:141290f11aa1ebfd95d87393da7ef4048b36533458aa2854fd24d35e656232d8
     platform: linux/amd64
     restart: unless-stopped
     labels:

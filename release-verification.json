@@ -1,48 +1,19 @@
 {
   "schemaVersion": 1,
   "release": {
-    "tag": "v0.5.0",
-    "version": "0.5.0",
-    "commitSha": "f2abfb42fc0ad38d4a67fe29c158cd8417562906",
-    "releasedAt": "2026-11-29T17:15:53Z",
-    "summary": "Release v0.5.0 public runtime images and migration contract.",
-    "url": "https://github.com/HustleOps/hustleops-app/releases/tag/v0.5.0",
+    "tag": "v0.5.1",
+    "version": "0.5.1",
+    "commitSha": "35dbc90ac8ff88e486f9427c788d219f0e1f5346",
+    "releasedAt": "2026-11-29T19:26:52Z",
+    "summary": "Release v0.5.1 public runtime images and migration contract.",
+    "url": "https://github.com/HustleOps/hustleops-app/releases/tag/v0.5.1",
     "changelog": [
-      "Standardize change review popups",
-      "Align linked entity tables",
-      "Close and reset bulk action dropdowns",
-      "Preserve submitted update fields",
-      "Preserve text when applying toolbar formatting",
-      "Tune Gemini 4 Hydrogen summary and connection budgets",
-      "Fit link dialogs to content",
-      "Standardize confirmations and Knowledge pickers",
-      "Fit timestamps in inline date pickers",
-      "Keep timestamp labels inside scroll panes",
-      "Report bulk update success counts",
-      "Restore wheel scrolling in stacked layouts",
-      "Keep one compact drawer while chat loads",
-      "Make timeline summaries clickable",
-      "Scroll to quoted and pinned updates",
-      "Protect unsaved changes in windows",
-      "Submit editor changes directly",
-      "Restore the tabbed link picker",
-      "Stabilize the tabbed link dialog",
-      "Unify update keyboard shortcuts",
-      "Refine table controls and preset restoration",
-      "Align summary header and text styling",
-      "Edit update text and attachments together",
-      "Highlight code in rendered previews",
-      "Add copy icon to code blocks",
-      "Default code blocks to JavaScript",
-      "Improve close dialogs and raise summary limit",
-      "Show summaries in collapsible Markdown cards",
-      "Add compact cards and larger image controls",
-      "Unify update composition and editing",
-      "Share composer and highlight mentions",
-      "Merge pull request #945 from HustleOps/codex/api-standard-query-id",
-      "Remove retired record write tools",
-      "Add blue accents to Info callouts",
-      "Adjust action button spacing and size"
+      "Retry Custom connection probes for reasoning models",
+      "Show workflow names and gear icons",
+      "Show descriptions in the workflow picker",
+      "Support n8n 3.4.1",
+      "Merge pull request #946 from HustleOps/codex/ai-custom-connection-probe",
+      "Merge pull request #947 from HustleOps/codex/n8n-3-4-1-automation"
     ]
   },
   "trustPolicy": {
@@ -60,8 +31,8 @@
   "images": {
     "backend": {
       "name": "hustleops-public-backend",
-      "digest": "sha256:4f52bd610ca5358d5f150d26e7ea8c097dd7f93113be38464a12b8f7633532ce",
-      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend:0.5.0@sha256:4f52bd610ca5358d5f150d26e7ea8c097dd7f93113be38464a12b8f7633532ce",
+      "digest": "sha256:cc08e2fbfd320cf7b31b0ddaf022d478e037fd0559b773ea67a51758937c394c",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend:0.5.1@sha256:cc08e2fbfd320cf7b31b0ddaf022d478e037fd0559b773ea67a51758937c394c",
       "verification": {
         "signature": {
           "provider": "github-actions",
@@ -80,8 +51,8 @@
     },
     "frontend": {
       "name": "hustleops-public-frontend",
-      "digest": "sha256:dafab22152966a3482957e68e828d25ad2a34768a57ed06c91e038d480dc2858",
-      "immutableRef": "ghcr.io/hustleops/hustleops-public-frontend:0.5.0@sha256:dafab22152966a3482957e68e828d25ad2a34768a57ed06c91e038d480dc2858",
+      "digest": "sha256:141290f11aa1ebfd95d87393da7ef4048b36533458aa2854fd24d35e656232d8",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-frontend:0.5.1@sha256:141290f11aa1ebfd95d87393da7ef4048b36533458aa2854fd24d35e656232d8",
       "verification": {
         "signature": {
           "provider": "github-actions",
@@ -100,8 +71,8 @@
     },
     "migration": {
       "name": "hustleops-public-backend-migrate",
-      "digest": "sha256:ca40125674b8afdf47cd3d13d776dfbab17e0390d95bd0a0d7a39fb01872bda3",
-      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.0@sha256:ca40125674b8afdf47cd3d13d776dfbab17e0390d95bd0a0d7a39fb01872bda3",
+      "digest": "sha256:82230017b8528e0d4d6da3e7101c8c0f8b17c035b014f81e44b8cae3ba57e543",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.1@sha256:82230017b8528e0d4d6da3e7101c8c0f8b17c035b014f81e44b8cae3ba57e543",
       "verification": {
         "signature": {
           "provider": "github-actions",
