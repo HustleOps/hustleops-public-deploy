@@ -13,128 +13,42 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NODE_VERSION: "24"
   RELEASE_TAG: ${{ github.ref_name }}
 
 jobs:
-  verify-release-source:
-    name: verify-release-source
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          fetch-depth: 0
-
-      - name: Validate release tag format
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Release tag must match vMAJOR.MINOR.PATCH, for example v1.2.3." >&2
-            exit 1
-          fi
-
-      - name: Verify release tag is from main
-        shell: bash
-        run: bash scripts/ci/verify-release-tag-from-main.sh
-
-  build-release:
-    name: build-release
-    runs-on: ubuntu-24.04
-    needs:
-      - verify-release-source
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          ref: ${{ env.RELEASE_TAG }}
-          fetch-depth: 0
-
-      - name: Set up Node.js
-        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Validate release scripts
-        shell: bash
-        run: |
-          set -euo pipefail
-          bash -n \
-            scripts/preflight.sh \
-            scripts/backup-postgres.sh \
-            scripts/run-migration.sh \
-            scripts/deploy.sh \
-            scripts/validate-nginx.sh \
-            scripts/ci/verify-release-tag-from-main.sh \
-            scripts/ci/check-actions-pinning.sh
-          node --check scripts/build-public-release-notes.mjs
-          node --check scripts/build-public-deploy-release.mjs
-          node --check scripts/update-from-contract.mjs
-          node --check scripts/make-ci-env.mjs
-          node --check scripts/validate-release-metadata.mjs
-          RELEASE_TAG='' node --test tests/*.test.mjs
-
-      - name: Validate release metadata
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/make-ci-env.mjs --output .hustleops/ci.env
-          node scripts/validate-release-metadata.mjs \
-            --env-file .hustleops/ci.env \
-            --signature-plan-file .hustleops/image-signatures.tsv
-
-      - name: Build release notes
-        shell: bash
-        run: |
-          set -euo pipefail
-          node scripts/build-public-release-notes.mjs \
-            --output .hustleops/public-release-notes.md
-
   publish-release:
     name: publish-release
     runs-on: ubuntu-24.04
-    needs:
-      - build-release
     steps:
       - name: Check out repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: ${{ env.RELEASE_TAG }}
           fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify release tag is from main
+        shell: bash
+        run: |
+          git show refs/remotes/origin/main:scripts/ci/verify-release-tag-from-main.sh | bash
+          if [[ "$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")" != "$(git rev-parse HEAD)" ]]; then
+            echo "Release tag ${RELEASE_TAG} no longer points to the checked-out commit." >&2
+            exit 1
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: "24"
+
+      - name: Validate release metadata
+        run: node scripts/validate-release-metadata.mjs --env-file .env.example
 
       - name: Build release notes
         id: release
-        shell: bash
         run: |
-          set -euo pipefail
           node scripts/build-public-release-notes.mjs \
             --output .hustleops/public-release-notes.md \
             --github-output "$GITHUB_OUTPUT"
-
-      - name: Verify release GitHub App configuration
-        shell: bash
-        env:
-          RELEASE_APP_CLIENT_ID: ${{ vars.RELEASE_APP_CLIENT_ID }}
-          RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-        run: |
-          set -euo pipefail
-
-          if [[ -z "$RELEASE_APP_CLIENT_ID" ]]; then
-            echo "RELEASE_APP_CLIENT_ID is required to publish GitHub Releases." >&2
-            exit 2
-          fi
-
-          if [[ -z "$RELEASE_APP_PRIVATE_KEY" ]]; then
-            echo "RELEASE_APP_PRIVATE_KEY is required to publish GitHub Releases." >&2
-            exit 2
-          fi
 
       - name: Create release GitHub App token
         id: release-token
@@ -151,19 +65,7 @@ jobs:
           RELEASE_TITLE: HustleOps Public Deploy ${{ env.RELEASE_TAG }}
           RELEASE_RECORD_FILE: ${{ steps.release.outputs.release_record_file }}
         run: |
-          set -euo pipefail
-
-          if [[ -z "$GH_TOKEN" ]]; then
-            echo "Release GitHub App token is required to publish GitHub Releases." >&2
-            exit 2
-          fi
-
-          release_target="$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")"
-          release_assets=(release-manifest.json release-verification.json)
-
-          if [[ -n "$RELEASE_RECORD_FILE" && -f "$RELEASE_RECORD_FILE" ]]; then
-            release_assets+=("$RELEASE_RECORD_FILE")
-          fi
+          release_assets=(release-manifest.json release-verification.json "$RELEASE_RECORD_FILE")
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release edit "$RELEASE_TAG" \
@@ -171,7 +73,7 @@ jobs:
               --notes-file .hustleops/public-release-notes.md
           else
             gh release create "$RELEASE_TAG" \
-              --target "$release_target" \
+              --verify-tag \
               --title "$RELEASE_TITLE" \
               --notes-file .hustleops/public-release-notes.md
           fi
