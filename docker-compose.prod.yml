@@ -22,7 +22,7 @@ x-nginx-runtime-hardening: &nginx-runtime-hardening
     - /run:rw,noexec,nosuid,nodev,size=4m,uid=101,gid=101,mode=0755
 
 x-n8n-common: &n8n-common
-  image: docker.n8n.io/n8nio/n8n:2.21.0@sha256:4b8acf6a9e21ee4234850557b3c1c46b940f4025a8ddb0f697f858b788103ebe
+  image: docker.n8n.io/n8nio/n8n:3.4.1@sha256:95f4fabd308669b35761ccf5b0d0a63526da06135e7e44d19d14694dbfd340be
   restart: unless-stopped
   environment: &n8n-env
     DB_TYPE: postgresdb
@@ -36,7 +36,6 @@ x-n8n-common: &n8n-common
     QUEUE_BULL_REDIS_PORT: 6379
     QUEUE_BULL_REDIS_PASSWORD: ${N8N_REDIS_PASSWORD}
     N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
-    N8N_RUNNERS_ENABLED: "true"
     N8N_RUNNERS_MODE: external
     N8N_RUNNERS_BROKER_LISTEN_ADDRESS: "0.0.0.0"
     N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
@@ -399,7 +398,7 @@ services:
       - n8n-network
 
   task-runner-main:
-    image: n8nio/runners:2.21.0@sha256:cc21bbe116bdf915d9ab4837abeffefc2785ce326e059aed4fc1dd2ff1c4ea74
+    image: n8nio/runners:3.4.1@sha256:af4968cc88a80f7d243afe2ac135b0caa02e84b8f5512f3bbc5e143247fbb544
     restart: unless-stopped
     environment:
       N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
@@ -413,7 +412,7 @@ services:
       - n8n-network
 
   task-runner-worker:
-    image: n8nio/runners:2.21.0@sha256:cc21bbe116bdf915d9ab4837abeffefc2785ce326e059aed4fc1dd2ff1c4ea74
+    image: n8nio/runners:3.4.1@sha256:af4968cc88a80f7d243afe2ac135b0caa02e84b8f5512f3bbc5e143247fbb544
     restart: unless-stopped
     environment:
       N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
