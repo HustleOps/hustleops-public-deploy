@@ -46,19 +46,21 @@ The HustleOps application release dispatches the bundle update from its signed r
 2. Keep the default contract ref for the latest release, or enter a specific `ghcr.io/hustleops/hustleops-release-contract:<version>` ref.
 3. Review and merge the generated update PR after CI passes.
 
-The update workflow verifies the contract signature and runtime image signatures before opening the PR. It updates the image refs in `docker-compose.prod.yml` and records the release metadata. The PR checks validate the deploy scripts, Compose profiles, and nginx configs. After merging the update to `main`, create a protected `v*` tag with `Create Release Tag` to publish the GitHub Release.
+The update workflow verifies the contract signature and runtime image signatures before opening the PR. It updates the image refs in `docker-compose.prod.yml` and records the release metadata. The PR checks validate the deploy scripts, Compose profiles, and nginx configs. After merging the update to `main`, use `Create Release Tag` to mark the deploy bundle with a protected `v*` tag. Wait for `Verify Release Tag` to pass before deploying.
 
-After pulling a newer public deploy repository release, run:
+Fetch and check out the verified deploy bundle tag in your existing clone. Replace `v1.2.3` with the tag you intend to deploy.
 
 ```bash
+git fetch --tags origin
+git switch --detach v1.2.3
 ./scripts/deploy.sh update --env-file .env
 ```
 
 The update flow uses image refs already checked into `docker-compose.prod.yml`, syncs release metadata values from `.env.example` into `.env`, runs preflight checks, captures a PostgreSQL backup, applies pending migrations, runs the idempotent bootstrap contract, recreates core application services, starts n8n and the OpenSearch ancillary bundle, publishes ancillary proxy ports, and prints service status plus access addresses. Operator-provided secrets in `.env` are preserved; legacy `HUSTLEOPS_*_IMAGE` values in an older `.env` file are ignored by the Compose bundle.
 
-The `update` command is required after pulling a newer public deploy release because it records the release-linked database migration marker before starting newer application images. Do not use `start` as the first command after pulling a newer release.
+The `update` command is required after checking out a newer deploy bundle because it records the release-linked database migration marker before starting newer application images.
 
-For staged operations that should not start services yet, run `./scripts/deploy.sh update --env-file .env --no-start` after pulling the newer deploy release. Reuse any custom `--compose-file` and `--manifest-file` options when you later run `start` or `restart`.
+For staged operations that should not start services yet, run `./scripts/deploy.sh update --env-file .env --no-start` after checking out the newer deploy bundle. Reuse any custom `--compose-file` and `--manifest-file` options when you later run `start` or `restart`.
 
 n8n and the OpenSearch ancillary bundle start by default and are exposed over HTTPS through the ancillary reverse proxy. OpenSearch and OpenSearch Dashboards are started together under the `ancillary-public` Compose profile. Use `--skip-ancillary` when those ports and OpenSearch services must not be published or started, and use `--skip-n8n` when the n8n runtime itself should not be started.
 
@@ -89,7 +91,7 @@ The unified deploy script calls these lower-level scripts internally. Operators 
 
 Manual bootstrap and service start commands:
 
-Direct `docker compose up` startup commands are diagnostic or emergency-only. They bypass the `deploy.sh start` migration marker guard, so do not use them after pulling a newer deploy release until `./scripts/deploy.sh update --env-file .env` or staged `./scripts/deploy.sh update --env-file .env --no-start` has written the current release marker.
+Direct `docker compose up` startup commands are diagnostic or emergency-only. They bypass the `deploy.sh start` migration marker guard, so do not use them after checking out a newer deploy bundle until `./scripts/deploy.sh update --env-file .env` or staged `./scripts/deploy.sh update --env-file .env --no-start` has written the current release marker.
 
 ```bash
 docker compose --env-file .env -f docker-compose.prod.yml --profile bootstrap run --rm backend-bootstrap
@@ -115,7 +117,7 @@ After startup, `deploy.sh` prints service access addresses. Set `PUBLIC_HOSTNAME
 
 Start the full stack after it was stopped or brought down:
 
-`start` requires the current release migration marker written by `setup` or `update`. If you pulled a newer deploy bundle, run `update` first so the database schema is upgraded before the newer backend image starts.
+`start` requires the current release migration marker written by `setup` or `update`. If you checked out a newer deploy bundle, run `update` first so the database schema is upgraded before the newer backend image starts.
 
 ```bash
 ./scripts/deploy.sh start --env-file .env
@@ -141,4 +143,4 @@ Bring down containers and networks entirely (data volumes are preserved):
 
 ## Rollback
 
-Use the previous release entry under `releases/`, restore the matching image refs in `docker-compose.prod.yml`, run preflight checks, and roll services forward or backward only after confirming database compatibility.
+Select the previous verified deploy tag and confirm database compatibility before rolling back. The tagged checkout contains the matching Compose image refs and app release record under `releases/`. Follow the rollback steps in the [release process](docs/release-process.md#rollback-considerations).

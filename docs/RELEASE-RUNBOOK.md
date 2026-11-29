@@ -11,11 +11,11 @@
 1. Runtime image references for backend, frontend, and migration services in `docker-compose.prod.yml`.
 2. The deploy payload files in this repository.
 3. Release metadata such as `release-manifest.json`, `deployment/release-trigger.txt`, and `releases/<tag>.json`.
-4. A GitHub Release automatically after the update PR lands on `main` and a protected `v*` tag is created, with `releases/<tag>.json` attached as the source app contract.
 
-The protected release tag identifies the reviewed deployment bundle state. The
-checked-in release metadata and attached `releases/<tag>.json` asset identify
-the source application release contained in that bundle.
+After the update PR lands on `main`, create a protected `v*` tag and wait for
+`Verify Release Tag` to pass. The Git tag identifies the reviewed deployment
+bundle, and the checked-in `releases/<tag>.json` record identifies the app
+release in that bundle.
 
 ## Validation
 
@@ -41,6 +41,6 @@ deterministic test cert fixtures under `.hustleops/nginx/certs/`.
 ## Rollback
 
 - Roll back to a prior release by restoring the earlier `docker-compose.prod.yml` image references and release metadata.
-- Use `releases/<tag>.json`, or the matching public deploy GitHub Release asset, as the immutable record for the previous rollout.
+- Use the previous deploy bundle's protected Git tag and the app release record under `releases/` in that checkout.
 - Re-run validation before bringing the stack back up.
 - Do not move or delete existing release tags. Rollbacks should create a new reviewed repository state and release tag when history needs to change.

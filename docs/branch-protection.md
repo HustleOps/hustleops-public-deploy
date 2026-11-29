@@ -75,7 +75,7 @@ RELEASE_APP_PRIVATE_KEY
 ```
 
 Rotate the App private key if release ownership changes and do not reuse it for production runtime access.
-The App must have repository Contents write permission for protected tag creation, release publication, and public deploy update branch pushes. It must also have Pull requests write permission so `Update From Release Contract` can open or update its automation PR with the App token instead of the workflow-scoped `GITHUB_TOKEN`. The release workflows and `Update From Release Contract` read the App Client ID from `RELEASE_APP_CLIENT_ID`.
+The App must have repository Contents write permission for protected tag creation and public deploy update branch pushes. It must also have Pull requests write permission so `Update From Release Contract` can open or update its automation PR. `Create Release Tag` and `Update From Release Contract` read the App Client ID from `RELEASE_APP_CLIENT_ID`.
 
 ## Acceptance Checks
 
@@ -85,5 +85,5 @@ The App must have repository Contents write permission for protected tag creatio
 - Pull requests touching CODEOWNERS paths require CODEOWNER approval when Code Owners review is enabled.
 - Force pushes and branch deletion for `main` are rejected.
 - Untrusted users cannot create, move, or delete `v*` tags.
-- Release tags outside `main` history fail in the release workflow.
-- Release publication starts automatically after a protected `v*` tag is created and requires successful tag and release metadata validation.
+- Release tags outside `main` history fail in `Verify Release Tag`.
+- Creating a protected `v*` tag triggers tag and deployment metadata verification.
