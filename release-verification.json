@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "release": {
-    "tag": "v0.5.1",
-    "version": "0.5.1",
-    "commitSha": "35dbc90ac8ff88e486f9427c788d219f0e1f5346",
-    "releasedAt": "2026-11-29T19:26:52Z",
-    "summary": "Release v0.5.1 public runtime images and migration contract.",
-    "url": "https://github.com/HustleOps/hustleops-app/releases/tag/v0.5.1",
+    "tag": "v0.5.2",
+    "version": "0.5.2",
+    "commitSha": "13085a7ea7d00834e120272cdb2245d86a1869c7",
+    "releasedAt": "2026-11-29T21:19:31Z",
+    "summary": "Release v0.5.2 public runtime images and migration contract.",
+    "url": "https://github.com/HustleOps/hustleops-app/releases/tag/v0.5.2",
     "changelog": [
-      "Retry Custom connection probes for reasoning models",
-      "Show workflow names and gear icons",
-      "Show descriptions in the workflow picker",
-      "Support n8n 3.4.1",
-      "Merge pull request #946 from HustleOps/codex/ai-custom-connection-probe",
-      "Merge pull request #947 from HustleOps/codex/n8n-3-4-1-automation"
+      "Allow longer Custom connection tests",
+      "Replace the n8n snapshot adapter with public API reads",
+      "Parallelize release validation",
+      "Merge pull request #948 from HustleOps/codex/custom-connection-test-timeout",
+      "Merge pull request #949 from HustleOps/codex/n8n-direct-public-api",
+      "Merge pull request #950 from HustleOps/codex/parallel-release-validation"
     ]
   },
   "trustPolicy": {
@@ -31,8 +31,8 @@
   "images": {
     "backend": {
       "name": "hustleops-public-backend",
-      "digest": "sha256:cc08e2fbfd320cf7b31b0ddaf022d478e037fd0559b773ea67a51758937c394c",
-      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend:0.5.1@sha256:cc08e2fbfd320cf7b31b0ddaf022d478e037fd0559b773ea67a51758937c394c",
+      "digest": "sha256:09023596119764af3d14944f89c8fa296ba8aaba566a792bfce62249a963d521",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend:0.5.2@sha256:09023596119764af3d14944f89c8fa296ba8aaba566a792bfce62249a963d521",
       "verification": {
         "signature": {
           "provider": "github-actions",
@@ -51,8 +51,8 @@
     },
     "frontend": {
       "name": "hustleops-public-frontend",
-      "digest": "sha256:141290f11aa1ebfd95d87393da7ef4048b36533458aa2854fd24d35e656232d8",
-      "immutableRef": "ghcr.io/hustleops/hustleops-public-frontend:0.5.1@sha256:141290f11aa1ebfd95d87393da7ef4048b36533458aa2854fd24d35e656232d8",
+      "digest": "sha256:3c1ae966a1aa1b82dc3322a053b7523d9135b7fae099a1bbed354450e4ed4b01",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-frontend:0.5.2@sha256:3c1ae966a1aa1b82dc3322a053b7523d9135b7fae099a1bbed354450e4ed4b01",
       "verification": {
         "signature": {
           "provider": "github-actions",
@@ -71,8 +71,8 @@
     },
     "migration": {
       "name": "hustleops-public-backend-migrate",
-      "digest": "sha256:82230017b8528e0d4d6da3e7101c8c0f8b17c035b014f81e44b8cae3ba57e543",
-      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.1@sha256:82230017b8528e0d4d6da3e7101c8c0f8b17c035b014f81e44b8cae3ba57e543",
+      "digest": "sha256:6764b11133b0f4d223901ab275f96d5a72f1d6f3dcb4f1e34b8ddfc8380ff235",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.2@sha256:6764b11133b0f4d223901ab275f96d5a72f1d6f3dcb4f1e34b8ddfc8380ff235",
       "verification": {
         "signature": {
           "provider": "github-actions",
