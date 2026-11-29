@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "release": {
+    "tag": "v0.5.3",
+    "version": "0.5.3",
+    "commitSha": "f333e98a8ca0efdc53461bea00ac374d6a8854a7",
+    "releasedAt": "2026-11-29T22:49:41Z",
+    "summary": "Release v0.5.3 public runtime images and migration contract.",
+    "url": "https://github.com/HustleOps/hustleops-app/releases/tag/v0.5.3",
+    "changelog": [
+      "Remove legacy JSON filter detection",
+      "Handle reasoning events in provider streams",
+      "Merge pull request #951 from HustleOps/codex/remove-legacy-json-collection-filter",
+      "Merge pull request #952 from HustleOps/codex/fix-ai-provider-reasoning-stream"
+    ]
+  },
+  "contract": {
+    "ref": "ghcr.io/hustleops/hustleops-release-contract@sha256:3277c32955379ed16780c4a644707e673fe55501b25864ab5c5645c89809ed3f",
+    "digest": "sha256:3277c32955379ed16780c4a644707e673fe55501b25864ab5c5645c89809ed3f",
+    "digestRef": "ghcr.io/hustleops/hustleops-release-contract@sha256:3277c32955379ed16780c4a644707e673fe55501b25864ab5c5645c89809ed3f",
+    "verifiedAt": "2026-11-29T22:53:22.918Z"
+  },
+  "images": {
+    "backend": {
+      "ref": "ghcr.io/hustleops/hustleops-public-backend",
+      "tag": "0.5.3",
+      "digest": "sha256:27eab27a7bd962123647cc842a607382f76574b7e898d4efdd83778994c1aa31",
+      "platform": "linux/amd64",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend:0.5.3@sha256:27eab27a7bd962123647cc842a607382f76574b7e898d4efdd83778994c1aa31"
+    },
+    "frontend": {
+      "ref": "ghcr.io/hustleops/hustleops-public-frontend",
+      "tag": "0.5.3",
+      "digest": "sha256:d9f89dbdb9727753b27a24630039ea83598122f30713f47aa39197a16583539b",
+      "platform": "linux/amd64",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-frontend:0.5.3@sha256:d9f89dbdb9727753b27a24630039ea83598122f30713f47aa39197a16583539b"
+    },
+    "migration": {
+      "ref": "ghcr.io/hustleops/hustleops-public-backend-migrate",
+      "tag": "0.5.3",
+      "digest": "sha256:dfd6f35bf6fa29a651c4058c85876700b6024c21e76227605c80d8a9d7d4fe77",
+      "platform": "linux/amd64",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.3@sha256:dfd6f35bf6fa29a651c4058c85876700b6024c21e76227605c80d8a9d7d4fe77"
+    }
+  },
+  "runtime": {
+    "platform": "linux/amd64",
+    "services": {
+      "backend": {
+        "containerPort": 3000,
+        "healthPath": "/health",
+        "requiredEnv": [
+          "DATABASE_URL",
+          "JWT_ACCESS_SECRET",
+          "JWT_REFRESH_SECRET",
+          "TWO_FACTOR_ENCRYPTION_KEY",
+          "CORS_ORIGIN"
+        ],
+        "requiredCapabilities": [
+          "postgres",
+          "redis",
+          "opensearch",
+          "writableUploads",
+          "writableTmp"
+        ]
+      },
+      "frontend": {
+        "containerPort": 8080,
+        "healthPath": "/",
+        "requiredCapabilities": [
+          "httpIngress"
+        ]
+      },
+      "migration": {
+        "requiredEnv": [
+          "DATABASE_URL"
+        ],
+        "requiredCapabilities": [
+          "postgres"
+        ]
+      }
+    }
+  },
+  "trust": {
+    "provider": "github-actions",
+    "cosignIssuer": "https://token.actions.githubusercontent.com",
+    "certificateIdentity": "https://github.com/HustleOps/hustleops-app/.github/workflows/release.yml@refs/heads/main",
+    "requiredArtifacts": [
+      "signature",
+      "provenance",
+      "sbom"
+    ],
+    "sbomFormat": "spdx-json",
+    "provenanceMode": "max"
+  },
+  "migration": {
+    "required": true,
+    "databaseUrlEnvVar": "DATABASE_URL",
+    "timeoutSeconds": 600,
+    "timeoutSemantics": "fail if the migration command exceeds timeoutSeconds or exits non-zero",
+    "successExitCode": 0,
+    "successOutputMarkers": [
+      "All migrations have been successfully applied.",
+      "No pending migrations to apply."
+    ],
+    "ownership": "single-runner",
+    "rerunPolicy": "idempotent",
+    "repeatReleaseBehavior": "safe-to-rerun-same-release"
+  },
+  "deployment": {
+    "trigger": "release-v0.5.3-f333e98a8ca0"
+  }
+}
