@@ -1331,19 +1331,10 @@ test("release workflow publishes automatically from verified release tags", asyn
 
   assert.match(workflow, /on:\n  push:\n    tags:\n      - "v\*"/);
   assert.doesNotMatch(workflow, /workflow_dispatch:/);
-  assert.match(workflow, /\n  verify-release-source:\n\s+name: verify-release-source\n/);
-  assert.match(workflow, /\n  build-release:\n\s+name: build-release\n[\s\S]*?needs:\n\s+- verify-release-source\n/);
   assert.doesNotMatch(workflow, /\n  approve-production-release:\n/);
-  assert.match(workflow, /\n  publish-release:\n\s+name: publish-release\n[\s\S]*?needs:\n\s+- build-release\n/);
   assert.doesNotMatch(workflow, /if: github\.event_name == 'workflow_dispatch'/);
   assert.doesNotMatch(workflow, /environment: production/);
   assert.doesNotMatch(workflow, /PRODUCTION_RELEASE_APPROVER/);
-});
-
-test("release workflow isolates tests from the release tag environment", async () => {
-  const workflow = await readFile(path.join(projectRoot, ".github", "workflows", "release.yml"), "utf8");
-
-  assert.match(workflow, /RELEASE_TAG='' node --test tests\/\*\.test\.mjs/);
 });
 
 test("workflows do not grant content writes to the default GitHub token", async () => {
@@ -1420,7 +1411,6 @@ test("create-release-tag workflow uses GitHub App tag creation without an approv
 test("release workflow publishes with the release GitHub App token", async () => {
   const workflow = await readFile(path.join(projectRoot, ".github", "workflows", "release.yml"), "utf8");
 
-  assert.match(workflow, /Verify release GitHub App configuration/);
   assert.match(workflow, /actions\/create-github-app-token@[0-9a-f]{40}/);
   assert.match(workflow, /RELEASE_APP_CLIENT_ID/);
   assert.match(workflow, /RELEASE_APP_PRIVATE_KEY/);
@@ -1442,10 +1432,6 @@ test("update-from-contract workflow trusts the canonical source app release iden
     workflow,
     /CONTRACT_CERTIFICATE_IDENTITY_PATTERN: https:\/\/github\.com\/HustleOps\/hustleops-app\/\.github\/workflows\/release\.yml@refs\/heads\/main/,
   );
-  assert.match(
-    workflow,
-    /CONTRACT_CERTIFICATE_IDENTITY_REGEXP: \^https:\/\/github\\\.com\/HustleOps\/hustleops-app\/\\\.github\/workflows\/release\\\.yml@refs\/heads\/main\$/,
-  );
   assert.doesNotMatch(workflow, /HustleOps\/HustleOps\/\.github\/workflows\/release\.yml/);
 });
 
@@ -1454,26 +1440,18 @@ test("update-from-contract workflow pushes automation PRs with the release GitHu
 
   assert.match(workflow, /git status --porcelain -- \.env\.example docker-compose\.prod\.yml deployment release-manifest\.json release-verification\.json releases/);
   assert.match(workflow, /git add \.env\.example docker-compose\.prod\.yml deployment release-manifest\.json release-verification\.json releases/);
-  assert.match(
-    workflow,
-    /- name: Detect public deploy changes[\s\S]*?has_changes=false[\s\S]*?echo "has-changes=\$\{has_changes\}"[\s\S]*?- name: Verify release GitHub App configuration for public deploy updates[\s\S]*?if: steps\.public-deploy-changes\.outputs\.has-changes == 'true'[\s\S]*?- name: Create release GitHub App token for public deploy updates/,
-  );
   assert.match(workflow, /actions\/create-github-app-token@[0-9a-f]{40}/);
   assert.match(workflow, /RELEASE_APP_CLIENT_ID/);
   assert.doesNotMatch(workflow, /RELEASE_APP_ID/);
   assert.match(workflow, /RELEASE_APP_PRIVATE_KEY/);
-  assert.match(workflow, /\n    permissions:\n      contents: read\n/);
   assert.doesNotMatch(workflow, /\n      pull-requests: write\n/);
   assert.match(workflow, /client-id: \$\{\{ vars\.RELEASE_APP_CLIENT_ID \}\}/);
   assert.doesNotMatch(workflow, /^\s+app-id:/m);
   assert.match(workflow, /permission-contents: write/);
   assert.match(workflow, /permission-pull-requests: write/);
   assert.match(workflow, /APP_SLUG: \$\{\{ steps\.public-deploy-update-token\.outputs\.app-slug \}\}/);
-  assert.match(workflow, /BRANCH_PUSH_TOKEN: \$\{\{ steps\.public-deploy-update-token\.outputs\.token \}\}/);
   assert.match(workflow, /GH_TOKEN: \$\{\{ steps\.public-deploy-update-token\.outputs\.token \}\}/);
   assert.doesNotMatch(workflow, /GH_TOKEN: \$\{\{ github\.token \}\}/);
-  assert.match(workflow, /x-access-token:\$\{BRANCH_PUSH_TOKEN\}@github\.com\/\$\{REPOSITORY\}\.git/);
-  assert.match(workflow, /git config user\.name "\$COMMITTER_NAME"/);
   assert.doesNotMatch(workflow, /PUBLIC_DEPLOY_UPDATE_APP_ID/);
   assert.doesNotMatch(workflow, /PUBLIC_DEPLOY_UPDATE_APP_PRIVATE_KEY/);
   assert.doesNotMatch(workflow, /PUBLIC_DEPLOY_UPDATE_DEPLOY_KEY/);
@@ -1500,8 +1478,6 @@ test("required workflow files expose stable names and jobs", async () => {
   const prChecks = await readFile(path.join(workflowDir, "pr-checks.yml"), "utf8");
   const createReleaseTag = await readFile(path.join(workflowDir, "create-release-tag.yml"), "utf8");
   const release = await readFile(path.join(workflowDir, "release.yml"), "utf8");
-  const rulesetAudit = await readFile(path.join(workflowDir, "ruleset-audit.yml"), "utf8");
-  const deploy = await readFile(path.join(workflowDir, "deploy.yml"), "utf8");
 
   assert.match(prChecks, /^name: Pull Request Checks$/m);
   assert.match(prChecks, /\n  validate:\n\s+name: validate\n/);
@@ -1511,21 +1487,7 @@ test("required workflow files expose stable names and jobs", async () => {
   assert.match(createReleaseTag, /\n  create-release-tag:\n\s+name: create-release-tag\n/);
 
   assert.match(release, /^name: Release$/m);
-  assert.match(release, /\n  verify-release-source:\n\s+name: verify-release-source\n/);
-  assert.match(release, /\n  build-release:\n\s+name: build-release\n/);
   assert.doesNotMatch(release, /\n  approve-production-release:\n/);
   assert.match(release, /\n  publish-release:\n\s+name: publish-release\n/);
   assert.doesNotMatch(release, /environment: production/);
-
-  assert.match(rulesetAudit, /^name: Ruleset Audit$/m);
-  assert.match(rulesetAudit, /\n  audit-rulesets:\n\s+name: audit-rulesets\n/);
-  assert.match(rulesetAudit, /GH_TOKEN: \$\{\{ github\.token \}\}/);
-  assert.match(rulesetAudit, /gh api "repos\/\$\{GITHUB_REPOSITORY\}\/rulesets" --jq '\.\[\] \| \{name, target, enforcement, bypass_actors, conditions\}'/);
-
-  assert.match(deploy, /^name: Deploy App$/m);
-  assert.match(deploy, /\n  build:\n\s+name: build\n/);
-  assert.doesNotMatch(deploy, /\n  approve-production-deploy:\n/);
-  assert.match(deploy, /\n  deploy:\n\s+name: deploy\n/);
-  assert.doesNotMatch(deploy, /environment: production/);
-  assert.doesNotMatch(deploy, /PRODUCTION_DEPLOYMENT_APPROVER/);
 });

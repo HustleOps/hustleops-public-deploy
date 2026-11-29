@@ -1,6 +1,6 @@
 # Branch And Tag Protection
 
-Committed files provide CI, release verification, CODEOWNERS, templates, and documentation. They do not protect the repository by themselves. A repository admin must configure GitHub rulesets and the trusted production runner model.
+GitHub rulesets enforce branch and tag protection. The repository supplies the required CI checks, release verification, and CODEOWNERS file.
 
 ## Main Branch Ruleset
 
@@ -21,7 +21,7 @@ Required settings:
 - Block branch deletion
 - Restrict bypass permissions
 
-Recommended required status checks:
+GitHub requires these status checks for `main`.
 
 - `validate`
 - `action-security`
@@ -77,12 +77,6 @@ RELEASE_APP_PRIVATE_KEY
 Rotate the App private key if release ownership changes and do not reuse it for production runtime access.
 The App must have repository Contents write permission for protected tag creation, release publication, and public deploy update branch pushes. It must also have Pull requests write permission so `Update From Release Contract` can open or update its automation PR with the App token instead of the workflow-scoped `GITHUB_TOKEN`. The release workflows and `Update From Release Contract` read the App Client ID from `RELEASE_APP_CLIENT_ID`.
 
-## Production Environment
-
-The lowered-control workflow model does not require a GitHub deployment environment for release publication or manual deployment. Repository administrators may delete the `production` environment after confirming it has no secrets or variables.
-
-The `Deploy App` workflow still targets a trusted self-hosted runner labeled `production`. Keep production runtime secrets and the production env file on the target host or in the chosen repository/organization secret store for that trusted runner model, not in pull request workflows.
-
 ## Acceptance Checks
 
 - Direct push to `main` is rejected.
@@ -92,4 +86,4 @@ The `Deploy App` workflow still targets a trusted self-hosted runner labeled `pr
 - Force pushes and branch deletion for `main` are rejected.
 - Untrusted users cannot create, move, or delete `v*` tags.
 - Release tags outside `main` history fail in the release workflow.
-- Release publication starts automatically after a protected `v*` tag is created and fails if tag source verification or build validation fails.
+- Release publication starts automatically after a protected `v*` tag is created and requires successful tag and release metadata validation.

@@ -40,13 +40,13 @@ The HustleOps GHCR images are public and can be pulled without signing in.
 
 ## Update
 
-Repository maintainers can update this deployment bundle from a signed release contract before operators pull it:
+The HustleOps application release dispatches the bundle update from its signed release contract. Maintainers can also run the update from the Actions tab.
 
 1. Run the `Update From Release Contract` GitHub Actions workflow.
 2. Keep the default contract ref for the latest release, or enter a specific `ghcr.io/hustleops/hustleops-release-contract:<version>` ref.
 3. Review and merge the generated update PR after CI passes.
 
-The workflow verifies the contract signature before reading the JSON payload, cross-checks the verified payload trust fields, verifies runtime image signatures, updates `docker-compose.prod.yml` with the checked-in image refs, refreshes `.env.example` release metadata, records root and immutable release metadata, and validates the deploy scripts, Compose files, and nginx configs. After the generated update PR is merged to `main`, create a protected `v*` tag with the `Create Release Tag` workflow so the tag-triggered `Release` workflow publishes the GitHub Release.
+The update workflow verifies the contract signature and runtime image signatures before opening the PR. It updates the image refs in `docker-compose.prod.yml` and records the release metadata. The PR checks validate the deploy scripts, Compose profiles, and nginx configs. After merging the update to `main`, create a protected `v*` tag with `Create Release Tag` to publish the GitHub Release.
 
 After pulling a newer public deploy repository release, run:
 
