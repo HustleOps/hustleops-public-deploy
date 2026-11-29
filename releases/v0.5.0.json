@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "release": {
+    "tag": "v0.5.0",
+    "version": "0.5.0",
+    "commitSha": "f2abfb42fc0ad38d4a67fe29c158cd8417562906",
+    "releasedAt": "2026-11-29T17:15:53Z",
+    "summary": "Release v0.5.0 public runtime images and migration contract.",
+    "url": "https://github.com/HustleOps/hustleops-app/releases/tag/v0.5.0",
+    "changelog": [
+      "Standardize change review popups",
+      "Align linked entity tables",
+      "Close and reset bulk action dropdowns",
+      "Preserve submitted update fields",
+      "Preserve text when applying toolbar formatting",
+      "Tune Gemini 4 Hydrogen summary and connection budgets",
+      "Fit link dialogs to content",
+      "Standardize confirmations and Knowledge pickers",
+      "Fit timestamps in inline date pickers",
+      "Keep timestamp labels inside scroll panes",
+      "Report bulk update success counts",
+      "Restore wheel scrolling in stacked layouts",
+      "Keep one compact drawer while chat loads",
+      "Make timeline summaries clickable",
+      "Scroll to quoted and pinned updates",
+      "Protect unsaved changes in windows",
+      "Submit editor changes directly",
+      "Restore the tabbed link picker",
+      "Stabilize the tabbed link dialog",
+      "Unify update keyboard shortcuts",
+      "Refine table controls and preset restoration",
+      "Align summary header and text styling",
+      "Edit update text and attachments together",
+      "Highlight code in rendered previews",
+      "Add copy icon to code blocks",
+      "Default code blocks to JavaScript",
+      "Improve close dialogs and raise summary limit",
+      "Show summaries in collapsible Markdown cards",
+      "Add compact cards and larger image controls",
+      "Unify update composition and editing",
+      "Share composer and highlight mentions",
+      "Merge pull request #945 from HustleOps/codex/api-standard-query-id",
+      "Remove retired record write tools",
+      "Add blue accents to Info callouts",
+      "Adjust action button spacing and size"
+    ]
+  },
+  "contract": {
+    "ref": "ghcr.io/hustleops/hustleops-release-contract@sha256:6f5672834146da62c91a122788272b6f83906df7499e25a4b167f6e9a95fa298",
+    "digest": "sha256:6f5672834146da62c91a122788272b6f83906df7499e25a4b167f6e9a95fa298",
+    "digestRef": "ghcr.io/hustleops/hustleops-release-contract@sha256:6f5672834146da62c91a122788272b6f83906df7499e25a4b167f6e9a95fa298",
+    "verifiedAt": "2026-11-29T17:19:38.778Z"
+  },
+  "images": {
+    "backend": {
+      "ref": "ghcr.io/hustleops/hustleops-public-backend",
+      "tag": "0.5.0",
+      "digest": "sha256:4f52bd610ca5358d5f150d26e7ea8c097dd7f93113be38464a12b8f7633532ce",
+      "platform": "linux/amd64",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend:0.5.0@sha256:4f52bd610ca5358d5f150d26e7ea8c097dd7f93113be38464a12b8f7633532ce"
+    },
+    "frontend": {
+      "ref": "ghcr.io/hustleops/hustleops-public-frontend",
+      "tag": "0.5.0",
+      "digest": "sha256:dafab22152966a3482957e68e828d25ad2a34768a57ed06c91e038d480dc2858",
+      "platform": "linux/amd64",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-frontend:0.5.0@sha256:dafab22152966a3482957e68e828d25ad2a34768a57ed06c91e038d480dc2858"
+    },
+    "migration": {
+      "ref": "ghcr.io/hustleops/hustleops-public-backend-migrate",
+      "tag": "0.5.0",
+      "digest": "sha256:ca40125674b8afdf47cd3d13d776dfbab17e0390d95bd0a0d7a39fb01872bda3",
+      "platform": "linux/amd64",
+      "immutableRef": "ghcr.io/hustleops/hustleops-public-backend-migrate:0.5.0@sha256:ca40125674b8afdf47cd3d13d776dfbab17e0390d95bd0a0d7a39fb01872bda3"
+    }
+  },
+  "runtime": {
+    "platform": "linux/amd64",
+    "services": {
+      "backend": {
+        "containerPort": 3000,
+        "healthPath": "/health",
+        "requiredEnv": [
+          "DATABASE_URL",
+          "JWT_ACCESS_SECRET",
+          "JWT_REFRESH_SECRET",
+          "TWO_FACTOR_ENCRYPTION_KEY",
+          "CORS_ORIGIN"
+        ],
+        "requiredCapabilities": [
+          "postgres",
+          "redis",
+          "opensearch",
+          "writableUploads",
+          "writableTmp"
+        ]
+      },
+      "frontend": {
+        "containerPort": 8080,
+        "healthPath": "/",
+        "requiredCapabilities": [
+          "httpIngress"
+        ]
+      },
+      "migration": {
+        "requiredEnv": [
+          "DATABASE_URL"
+        ],
+        "requiredCapabilities": [
+          "postgres"
+        ]
+      }
+    }
+  },
+  "trust": {
+    "provider": "github-actions",
+    "cosignIssuer": "https://token.actions.githubusercontent.com",
+    "certificateIdentity": "https://github.com/HustleOps/hustleops-app/.github/workflows/release.yml@refs/heads/main",
+    "requiredArtifacts": [
+      "signature",
+      "provenance",
+      "sbom"
+    ],
+    "sbomFormat": "spdx-json",
+    "provenanceMode": "max"
+  },
+  "migration": {
+    "required": true,
+    "databaseUrlEnvVar": "DATABASE_URL",
+    "timeoutSeconds": 600,
+    "timeoutSemantics": "fail if the migration command exceeds timeoutSeconds or exits non-zero",
+    "successExitCode": 0,
+    "successOutputMarkers": [
+      "All migrations have been successfully applied.",
+      "No pending migrations to apply."
+    ],
+    "ownership": "single-runner",
+    "rerunPolicy": "idempotent",
+    "repeatReleaseBehavior": "safe-to-rerun-same-release"
+  },
+  "deployment": {
+    "trigger": "release-v0.5.0-f2abfb42fc0a"
+  }
+}
