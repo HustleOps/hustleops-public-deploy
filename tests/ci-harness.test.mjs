@@ -1302,7 +1302,6 @@ test("operator docs describe default ancillary exposure and debug behavior", asy
   assert.match(readme, /Use `--skip-ancillary`/);
   assert.match(readme, /`--debug` leaves Docker image pull progress visible/);
   assert.match(readme, /After startup, `deploy\.sh` prints service access addresses/);
-  assert.match(readme, /After pulling a newer public deploy repository release, run:[\s\S]*deploy\.sh update/);
   assert.match(readme, /`start` requires the current release migration marker/);
   assert.match(readme, /staged operations that should not start services[\s\S]*deploy\.sh update[\s\S]*--no-start/);
   assert.match(readme, /Direct `docker compose up` startup commands are diagnostic/);
@@ -1326,7 +1325,7 @@ test("pr checks workflow exposes stable required check names", async () => {
   assert.match(workflow, /bash scripts\/ci\/check-actions-pinning\.sh/);
 });
 
-test("release workflow publishes automatically from verified release tags", async () => {
+test("release workflow verifies pushed release tags", async () => {
   const workflow = await readFile(path.join(projectRoot, ".github", "workflows", "release.yml"), "utf8");
 
   assert.match(workflow, /on:\n  push:\n    tags:\n      - "v\*"/);
@@ -1408,23 +1407,6 @@ test("create-release-tag workflow uses GitHub App tag creation without an approv
   assert.doesNotMatch(workflow, /permissions:\n  contents: write/);
 });
 
-test("release workflow publishes with the release GitHub App token", async () => {
-  const workflow = await readFile(path.join(projectRoot, ".github", "workflows", "release.yml"), "utf8");
-
-  assert.match(workflow, /actions\/create-github-app-token@[0-9a-f]{40}/);
-  assert.match(workflow, /RELEASE_APP_CLIENT_ID/);
-  assert.match(workflow, /RELEASE_APP_PRIVATE_KEY/);
-  assert.match(workflow, /client-id: \$\{\{ vars\.RELEASE_APP_CLIENT_ID \}\}/);
-  assert.doesNotMatch(workflow, /^\s+app-id:/m);
-  assert.match(workflow, /permission-contents: write/);
-  assert.match(workflow, /GH_TOKEN: \$\{\{ steps\.release-token\.outputs\.token \}\}/);
-  assert.doesNotMatch(workflow, /GH_TOKEN: \$\{\{ github\.token \}\}/);
-  assert.doesNotMatch(workflow, /RELEASE_APP_ID/);
-  assert.doesNotMatch(workflow, /RELEASE_TAG_APP_ID/);
-  assert.doesNotMatch(workflow, /RELEASE_TAG_APP_PRIVATE_KEY/);
-  assert.doesNotMatch(workflow, /permissions:\n\s+contents: write/);
-});
-
 test("update-from-contract workflow trusts the canonical source app release identity", async () => {
   const workflow = await readFile(path.join(projectRoot, ".github", "workflows", "update-from-contract.yml"), "utf8");
 
@@ -1477,7 +1459,6 @@ test("required workflow files expose stable names and jobs", async () => {
   const workflowDir = path.join(projectRoot, ".github", "workflows");
   const prChecks = await readFile(path.join(workflowDir, "pr-checks.yml"), "utf8");
   const createReleaseTag = await readFile(path.join(workflowDir, "create-release-tag.yml"), "utf8");
-  const release = await readFile(path.join(workflowDir, "release.yml"), "utf8");
 
   assert.match(prChecks, /^name: Pull Request Checks$/m);
   assert.match(prChecks, /\n  validate:\n\s+name: validate\n/);
@@ -1485,9 +1466,4 @@ test("required workflow files expose stable names and jobs", async () => {
 
   assert.match(createReleaseTag, /^name: Create Release Tag$/m);
   assert.match(createReleaseTag, /\n  create-release-tag:\n\s+name: create-release-tag\n/);
-
-  assert.match(release, /^name: Release$/m);
-  assert.doesNotMatch(release, /\n  approve-production-release:\n/);
-  assert.match(release, /\n  publish-release:\n\s+name: publish-release\n/);
-  assert.doesNotMatch(release, /environment: production/);
 });

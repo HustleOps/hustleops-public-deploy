@@ -11,15 +11,15 @@
 
 The main app dispatches `.github/workflows/update-from-contract.yml` after publishing its signed release contract. Maintainers can also dispatch it with a `contract-ref` input. The workflow resolves the contract digest, verifies the contract signature and its issuer and workflow identity, applies the contract, and verifies the runtime image signatures. A generated update PR runs the standard branch checks.
 
-## Release Tag Creation and Publication
+## Release Tag Creation and Verification
 
 `.github/workflows/create-release-tag.yml` checks out `main`, validates the `version` input, rejects an existing tag, and pushes an annotated `vMAJOR.MINOR.PATCH` tag with the release GitHub App token.
 
-The tag push triggers `.github/workflows/release.yml`. The `publish-release` job runs the tag verification script from `origin/main`, confirms the tag points to the checked-out commit, validates metadata, builds release notes, and publishes the GitHub Release with its metadata assets.
+The tag push triggers `Verify Release Tag` in `.github/workflows/release.yml`. The `verify-release-tag` job runs the tag verification script from `origin/main`, confirms the tag points to the checked-out commit, and validates the checked-in deployment metadata.
 
 ## GitHub App Credentials
 
-The workflow-scoped `GITHUB_TOKEN` has `contents: read`. Set `RELEASE_APP_CLIENT_ID` as a repository or organization variable and `RELEASE_APP_PRIVATE_KEY` as a secret for the release GitHub App. The App needs `contents: write` to push tags and automation branches and publish releases. It also needs `pull requests: write` to open and update the contract PRs.
+The workflow-scoped `GITHUB_TOKEN` has `contents: read`. Set `RELEASE_APP_CLIENT_ID` as a repository or organization variable and `RELEASE_APP_PRIVATE_KEY` as a secret for the release GitHub App. The App needs `contents: write` to push tags and automation branches and `pull requests: write` to open and update contract PRs.
 
 ## Inspecting Rulesets
 
